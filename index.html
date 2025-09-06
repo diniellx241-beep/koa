@@ -1,0 +1,1548 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dulce Gestión - Sistema de Repostería</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Poppins', sans-serif; }
+        .gradient-bg { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .card-hover { transition: all 0.3s ease; }
+        .card-hover:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .tab-active { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
+        .animate-fade-in { animation: fadeIn 0.5s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .recipe-card { background: linear-gradient(145deg, #f8fafc, #e2e8f0); }
+        .cost-display { background: linear-gradient(135deg, #10b981, #059669); }
+        .profit-display { background: linear-gradient(135deg, #f59e0b, #d97706); }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <header class="gradient-bg text-white shadow-lg">
+        <div class="container mx-auto px-4 py-6">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <i class="fas fa-birthday-cake text-3xl"></i>
+                    <div>
+                        <h1 class="text-2xl font-bold" id="bakeryName">Dulce Gestión</h1>
+                        <p class="text-sm opacity-90">Sistema de Repostería Artesanal</p>
+                    </div>
+                </div>
+                <button onclick="openSettings()" class="bg-white bg-opacity-20 hover:bg-opacity-30 px-4 py-2 rounded-lg transition-all">
+                    <i class="fas fa-cog mr-2"></i>Configuración
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="bg-white shadow-md sticky top-0 z-40">
+        <div class="container mx-auto px-4">
+            <div class="flex space-x-1 overflow-x-auto">
+                <button onclick="showTab('dashboard')" class="tab-btn tab-active px-6 py-4 font-medium rounded-t-lg whitespace-nowrap">
+                    <i class="fas fa-chart-pie mr-2"></i>Dashboard
+                </button>
+                <button onclick="showTab('inventory')" class="tab-btn px-6 py-4 font-medium rounded-t-lg whitespace-nowrap hover:bg-gray-100">
+                    <i class="fas fa-boxes mr-2"></i>Inventario
+                </button>
+                <button onclick="showTab('recipes')" class="tab-btn px-6 py-4 font-medium rounded-t-lg whitespace-nowrap hover:bg-gray-100">
+                    <i class="fas fa-book mr-2"></i>Recetario
+                </button>
+                <button onclick="showTab('costs')" class="tab-btn px-6 py-4 font-medium rounded-t-lg whitespace-nowrap hover:bg-gray-100">
+                    <i class="fas fa-calculator mr-2"></i>Costos
+                </button>
+                <button onclick="showTab('reports')" class="tab-btn px-6 py-4 font-medium rounded-t-lg whitespace-nowrap hover:bg-gray-100">
+                    <i class="fas fa-chart-bar mr-2"></i>Reportes
+                </button>
+                <button onclick="showTab('notes')" class="tab-btn px-6 py-4 font-medium rounded-t-lg whitespace-nowrap hover:bg-gray-100">
+                    <i class="fas fa-sticky-note mr-2"></i>Notas
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-8">
+        <!-- Dashboard Tab -->
+        <div id="dashboard" class="tab-content animate-fade-in">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="bg-white rounded-xl shadow-lg p-6 card-hover">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-600 text-sm">Total Ingredientes</p>
+                            <p class="text-2xl font-bold text-blue-600" id="totalIngredients">0</p>
+                        </div>
+                        <i class="fas fa-cubes text-3xl text-blue-500"></i>
+                    </div>
+                </div>
+                <div class="bg-white rounded-xl shadow-lg p-6 card-hover">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-600 text-sm">Recetas Guardadas</p>
+                            <p class="text-2xl font-bold text-green-600" id="totalRecipes">0</p>
+                        </div>
+                        <i class="fas fa-book-open text-3xl text-green-500"></i>
+                    </div>
+                </div>
+                <div class="bg-white rounded-xl shadow-lg p-6 card-hover">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-600 text-sm">Stock Bajo</p>
+                            <p class="text-2xl font-bold text-red-600" id="lowStock">0</p>
+                        </div>
+                        <i class="fas fa-exclamation-triangle text-3xl text-red-500"></i>
+                    </div>
+                </div>
+                <div class="bg-white rounded-xl shadow-lg p-6 card-hover">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-600 text-sm">Valor Inventario</p>
+                            <p class="text-2xl font-bold text-purple-600" id="inventoryValue">$0</p>
+                        </div>
+                        <i class="fas fa-dollar-sign text-3xl text-purple-500"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <h3 class="text-xl font-semibold mb-4">Uso de Ingredientes</h3>
+                    <canvas id="ingredientsChart" width="400" height="200"></canvas>
+                </div>
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <h3 class="text-xl font-semibold mb-4">Recetas por Categoría</h3>
+                    <canvas id="categoriesChart" width="400" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Inventory Tab -->
+        <div id="inventory" class="tab-content hidden animate-fade-in">
+            <div class="bg-white rounded-xl shadow-lg p-4 mb-4">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-4">
+                    <h2 class="text-xl font-bold text-gray-800 mb-3 md:mb-0">Gestión de Inventario</h2>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <button onclick="openIngredientModal()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium transition-all text-sm">
+                            <i class="fas fa-plus mr-2"></i>Añadir Ingrediente
+                        </button>
+                        <button onclick="showTab('recipes')" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-medium transition-all text-sm">
+                            <i class="fas fa-eye mr-2"></i>Ver Recetas
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <input type="text" id="searchInventory" placeholder="Buscar ingredientes..." 
+                           class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
+                           oninput="filterInventory()">
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Ingrediente</th>
+                                <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Categoría</th>
+                                <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Cantidad</th>
+                                <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Precio/Unidad</th>
+                                <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Estado</th>
+                                <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inventoryTable" class="bg-white divide-y divide-gray-200">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recipes Tab -->
+        <div id="recipes" class="tab-content hidden animate-fade-in">
+            <div class="bg-white rounded-xl shadow-lg p-4">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-4">
+                    <h2 class="text-xl font-bold text-gray-800 mb-3 md:mb-0">Lista de Recetas</h2>
+                    <button onclick="openRecipeModal()" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-medium transition-all text-sm">
+                        <i class="fas fa-plus mr-2"></i>Nueva Receta
+                    </button>
+                </div>
+
+                <div class="mb-4 flex flex-col md:flex-row gap-3">
+                    <input type="text" id="searchRecipes" placeholder="Buscar recetas..." 
+                           class="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent text-sm"
+                           oninput="filterRecipes()">
+                    <select id="filterCategory" class="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent text-sm"
+                            onchange="filterRecipes()">
+                        <option value="">Todas las categorías</option>
+                        <option value="Tortas Clásicas">Tortas Clásicas</option>
+                        <option value="Sin Gluten">Sin Gluten</option>
+                        <option value="Veganas">Veganas</option>
+                        <option value="Postres">Postres</option>
+                        <option value="Galletas">Galletas</option>
+                    </select>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Receta</th>
+                                <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Categoría</th>
+                                <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Porciones</th>
+                                <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Costo Total</th>
+                                <th class="px-3 py-2 text-left text-xs font-medium text-gray-500 uppercase">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recipesTable" class="bg-white divide-y divide-gray-200">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Costs Tab -->
+        <div id="costs" class="tab-content hidden animate-fade-in">
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6">Calculadora de Costos y Ganancias</h2>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div>
+                        <h3 class="text-lg font-semibold mb-4">Seleccionar Receta</h3>
+                        <select id="costRecipeSelect" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent mb-4"
+                                onchange="calculateRecipeCost()">
+                            <option value="">Selecciona una receta...</option>
+                        </select>
+
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Porciones a producir</label>
+                            <input type="number" id="portionsInput" value="1" min="1" 
+                                   class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                   onchange="calculateRecipeCost()">
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Porcentaje de Ganancia (%)</label>
+                            <input type="number" id="profitMargin" value="40" min="0" max="1000" 
+                                   class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                   onchange="calculateRecipeCost()">
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 class="text-lg font-semibold mb-4">Resultados del Cálculo</h3>
+                        
+                        <div class="space-y-4">
+                            <div class="cost-display text-white p-4 rounded-lg">
+                                <div class="flex justify-between items-center">
+                                    <span class="font-medium">Costo Total:</span>
+                                    <span class="text-xl font-bold" id="totalCostDisplay">$0.00</span>
+                                </div>
+                            </div>
+
+                            <div class="profit-display text-white p-4 rounded-lg">
+                                <div class="flex justify-between items-center">
+                                    <span class="font-medium">Precio de Venta:</span>
+                                    <span class="text-xl font-bold" id="salePriceDisplay">$0.00</span>
+                                </div>
+                            </div>
+
+                            <div class="bg-blue-600 text-white p-4 rounded-lg">
+                                <div class="flex justify-between items-center">
+                                    <span class="font-medium">Ganancia:</span>
+                                    <span class="text-xl font-bold" id="profitDisplay">$0.00</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-6">
+                            <h4 class="font-semibold mb-3">Desglose de Ingredientes:</h4>
+                            <div id="ingredientBreakdown" class="space-y-2 max-h-64 overflow-y-auto">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reports Tab -->
+        <div id="reports" class="tab-content hidden animate-fade-in">
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-4 md:mb-0">Reportes y Análisis</h2>
+                    <button onclick="exportReport()" class="bg-purple-600 hover:bg-purple-700 text-white px-6 py-3 rounded-lg font-medium transition-all">
+                        <i class="fas fa-download mr-2"></i>Exportar Reporte
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                    <div>
+                        <h3 class="text-lg font-semibold mb-4">Resumen de Inventario</h3>
+                        <div class="space-y-3">
+                            <div class="flex justify-between p-3 bg-gray-50 rounded-lg">
+                                <span>Total de Ingredientes:</span>
+                                <span class="font-semibold" id="reportTotalIngredients">0</span>
+                            </div>
+                            <div class="flex justify-between p-3 bg-gray-50 rounded-lg">
+                                <span>Valor Total del Inventario:</span>
+                                <span class="font-semibold" id="reportInventoryValue">$0.00</span>
+                            </div>
+                            <div class="flex justify-between p-3 bg-red-50 rounded-lg">
+                                <span>Ingredientes con Stock Bajo:</span>
+                                <span class="font-semibold text-red-600" id="reportLowStock">0</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 class="text-lg font-semibold mb-4">Resumen de Recetas</h3>
+                        <div class="space-y-3">
+                            <div class="flex justify-between p-3 bg-gray-50 rounded-lg">
+                                <span>Total de Recetas:</span>
+                                <span class="font-semibold" id="reportTotalRecipes">0</span>
+                            </div>
+                            <div class="flex justify-between p-3 bg-gray-50 rounded-lg">
+                                <span>Receta Más Costosa:</span>
+                                <span class="font-semibold" id="reportMostExpensive">-</span>
+                            </div>
+                            <div class="flex justify-between p-3 bg-gray-50 rounded-lg">
+                                <span>Receta Más Económica:</span>
+                                <span class="font-semibold" id="reportLeastExpensive">-</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div>
+                        <h3 class="text-lg font-semibold mb-4">Top 5 Ingredientes Más Usados</h3>
+                        <div id="topIngredients" class="space-y-2">
+                        </div>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-semibold mb-4">Distribución por Categorías</h3>
+                        <canvas id="reportCategoriesChart" width="400" height="200"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notes Tab -->
+        <div id="notes" class="tab-content hidden animate-fade-in">
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-4 md:mb-0">Notas Rápidas</h2>
+                    <button onclick="addNote()" class="bg-yellow-600 hover:bg-yellow-700 text-white px-6 py-3 rounded-lg font-medium transition-all">
+                        <i class="fas fa-plus mr-2"></i>Nueva Nota
+                    </button>
+                </div>
+
+                <div class="mb-6">
+                    <textarea id="newNoteText" placeholder="Escribe una nota rápida sobre pedidos, clientes o eventos..." 
+                              class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-yellow-500 focus:border-transparent h-24 resize-none"></textarea>
+                </div>
+
+                <div id="notesContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modals -->
+    <!-- Ingredient Modal -->
+    <div id="ingredientModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl shadow-2xl w-full max-w-md max-h-screen overflow-y-auto">
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-xl font-bold text-gray-800" id="ingredientModalTitle">Agregar Ingrediente</h3>
+                    <button onclick="closeIngredientModal()" class="text-gray-400 hover:text-gray-600">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+
+                <form id="ingredientForm" onsubmit="saveIngredient(event)">
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Nombre del Ingrediente</label>
+                            <input type="text" id="ingredientName" required 
+                                   class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Categoría</label>
+                            <select id="ingredientCategory" required 
+                                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                <option value="">Seleccionar categoría</option>
+                                <option value="Harinas">Harinas</option>
+                                <option value="Azúcares">Azúcares</option>
+                                <option value="Lácteos">Lácteos</option>
+                                <option value="Huevos">Huevos</option>
+                                <option value="Grasas">Grasas</option>
+                                <option value="Saborizantes">Saborizantes</option>
+                                <option value="Decoración">Decoración</option>
+                                <option value="Otros">Otros</option>
+                            </select>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Cantidad</label>
+                                <input type="number" id="ingredientQuantity" step="0.01" min="0" required 
+                                       class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Unidad</label>
+                                <select id="ingredientUnit" required 
+                                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                    <option value="">Unidad</option>
+                                    <option value="kg">Kilogramos</option>
+                                    <option value="g">Gramos</option>
+                                    <option value="l">Litros</option>
+                                    <option value="ml">Mililitros</option>
+                                    <option value="unidades">Unidades</option>
+                                    <option value="tazas">Tazas</option>
+                                    <option value="cucharadas">Cucharadas</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Precio por Unidad ($)</label>
+                            <input type="number" id="ingredientPrice" step="0.01" min="0" required 
+                                   class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Stock Mínimo</label>
+                            <input type="number" id="ingredientMinStock" step="0.01" min="0" 
+                                   class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        </div>
+                    </div>
+
+                    <div class="flex space-x-4 mt-6">
+                        <button type="button" onclick="closeIngredientModal()" 
+                                class="flex-1 px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-all">
+                            Cancelar
+                        </button>
+                        <button type="submit" 
+                                class="flex-1 px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-all">
+                            Guardar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recipe Modal -->
+    <div id="recipeModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl shadow-2xl w-full max-w-4xl max-h-screen overflow-y-auto">
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-xl font-bold text-gray-800" id="recipeModalTitle">Nueva Receta</h3>
+                    <button onclick="closeRecipeModal()" class="text-gray-400 hover:text-gray-600">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+
+                <form id="recipeForm" onsubmit="saveRecipe(event)">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Nombre de la Receta</label>
+                                <input type="text" id="recipeName" required 
+                                       class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Categoría</label>
+                                <select id="recipeCategory" required 
+                                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                                    <option value="">Seleccionar categoría</option>
+                                    <option value="Tortas Clásicas">Tortas Clásicas</option>
+                                    <option value="Sin Gluten">Sin Gluten</option>
+                                    <option value="Veganas">Veganas</option>
+                                    <option value="Postres">Postres</option>
+                                    <option value="Galletas">Galletas</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Porciones</label>
+                                <input type="number" id="recipeServings" min="1" required 
+                                       class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                            </div>
+                        </div>
+
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Notas (Opcional)</label>
+                                <textarea id="recipeNotes" rows="3" 
+                                          class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent resize-none"
+                                          placeholder="Notas adicionales sobre la receta..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-6">
+                        <div class="flex justify-between items-center mb-4">
+                            <h4 class="text-lg font-semibold">Ingredientes</h4>
+                            <button type="button" onclick="addRecipeIngredient()" 
+                                    class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg text-sm transition-all">
+                                <i class="fas fa-plus mr-1"></i>Agregar Ingrediente
+                            </button>
+                        </div>
+
+                        <div id="recipeIngredients" class="space-y-3">
+                        </div>
+
+                        <div class="mt-4 p-4 bg-gray-50 rounded-lg">
+                            <div class="flex justify-between items-center">
+                                <span class="font-medium">Costo Total Estimado:</span>
+                                <span class="text-xl font-bold text-green-600" id="recipeTotalCost">$0.00</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex space-x-4 mt-6">
+                        <button type="button" onclick="closeRecipeModal()" 
+                                class="flex-1 px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-all">
+                            Cancelar
+                        </button>
+                        <button type="submit" 
+                                class="flex-1 px-6 py-3 bg-green-600 hover:bg-green-700 text-white rounded-lg transition-all">
+                            Guardar Receta
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quantity Modal -->
+    <div id="quantityModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl shadow-2xl w-full max-w-md">
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-xl font-bold text-gray-800" id="quantityModalTitle">Añadir Cantidad</h3>
+                    <button onclick="closeQuantityModal()" class="text-gray-400 hover:text-gray-600">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+
+                <div class="mb-4">
+                    <p class="text-gray-600 mb-2">Ingrediente: <span id="quantityIngredientName" class="font-semibold"></span></p>
+                    <p class="text-gray-600 mb-4">Cantidad actual: <span id="quantityCurrentAmount" class="font-semibold"></span></p>
+                </div>
+
+                <form id="quantityForm" onsubmit="addCustomQuantity(event)">
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2" id="quantityLabel">Cantidad a añadir</label>
+                            <input type="number" id="customQuantityInput" step="0.01" min="0.01" required 
+                                   class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                   placeholder="Ej: 2.5">
+                        </div>
+                        
+                        <div class="p-3 rounded-lg" id="quantityInfo">
+                            <p class="text-sm" id="quantityInfoText">
+                                <i class="fas fa-info-circle mr-1"></i>
+                                Esta cantidad se sumará al stock actual
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="flex space-x-4 mt-6">
+                        <button type="button" onclick="closeQuantityModal()" 
+                                class="flex-1 px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-all">
+                            Cancelar
+                        </button>
+                        <button type="submit" 
+                                class="flex-1 px-6 py-3 text-white rounded-lg transition-all" id="quantitySubmitBtn">
+                            <i class="fas fa-plus mr-2" id="quantitySubmitIcon"></i><span id="quantitySubmitText">Añadir</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl shadow-2xl w-full max-w-md">
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-xl font-bold text-gray-800">Configuración</h3>
+                    <button onclick="closeSettings()" class="text-gray-400 hover:text-gray-600">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Nombre de la Repostería</label>
+                        <input type="text" id="settingsBakeryName" 
+                               class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Color Principal</label>
+                        <input type="color" id="settingsPrimaryColor" value="#667eea"
+                               class="w-full h-12 border border-gray-300 rounded-lg">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Moneda</label>
+                        <select id="settingsCurrency" 
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                            <option value="$">Peso ($)</option>
+                            <option value="€">Euro (€)</option>
+                            <option value="USD">Dólar (USD)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="flex space-x-4 mt-6">
+                    <button onclick="closeSettings()" 
+                            class="flex-1 px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-all">
+                        Cancelar
+                    </button>
+                    <button onclick="saveSettings()" 
+                            class="flex-1 px-6 py-3 bg-purple-600 hover:bg-purple-700 text-white rounded-lg transition-all">
+                        Guardar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let ingredients = [];
+        let recipes = [];
+        let notes = [];
+        let currentEditingIngredient = null;
+        let currentEditingRecipe = null;
+        let currentQuantityIngredient = null;
+        let currentQuantityAction = 'add';
+        let settings = {
+            bakeryName: 'Dulce Gestión',
+            primaryColor: '#667eea',
+            currency: '$'
+        };
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            loadData();
+            initializeSampleData();
+            updateDashboard();
+            updateInventoryTable();
+            updateRecipesGrid();
+            updateCostRecipeSelect();
+            updateNotesContainer();
+            showTab('dashboard');
+        });
+
+        // Sample data initialization
+        function initializeSampleData() {
+            if (ingredients.length === 0) {
+                ingredients = [
+                    { id: 1, name: 'Harina de Trigo', category: 'Harinas', quantity: 5, unit: 'kg', price: 2.50, minStock: 1 },
+                    { id: 2, name: 'Azúcar Blanca', category: 'Azúcares', quantity: 3, unit: 'kg', price: 1.80, minStock: 0.5 },
+                    { id: 3, name: 'Mantequilla', category: 'Grasas', quantity: 2, unit: 'kg', price: 8.50, minStock: 0.5 },
+                    { id: 4, name: 'Huevos', category: 'Huevos', quantity: 24, unit: 'unidades', price: 0.25, minStock: 6 },
+                    { id: 5, name: 'Leche', category: 'Lácteos', quantity: 2, unit: 'l', price: 1.20, minStock: 0.5 },
+                    { id: 6, name: 'Vainilla', category: 'Saborizantes', quantity: 100, unit: 'ml', price: 0.05, minStock: 20 },
+                    { id: 7, name: 'Polvo de Hornear', category: 'Otros', quantity: 200, unit: 'g', price: 0.02, minStock: 50 },
+                    { id: 8, name: 'Chocolate en Polvo', category: 'Saborizantes', quantity: 500, unit: 'g', price: 0.01, minStock: 100 }
+                ];
+            }
+
+            if (recipes.length === 0) {
+                recipes = [
+                    {
+                        id: 1,
+                        name: 'Torta de Vainilla Clásica',
+                        category: 'Tortas Clásicas',
+                        servings: 8,
+                        notes: 'Receta tradicional, muy popular entre los clientes',
+                        ingredients: [
+                            { ingredientId: 1, quantity: 300 },
+                            { ingredientId: 2, quantity: 200 },
+                            { ingredientId: 3, quantity: 150 },
+                            { ingredientId: 4, quantity: 3 },
+                            { ingredientId: 5, quantity: 200 },
+                            { ingredientId: 6, quantity: 5 },
+                            { ingredientId: 7, quantity: 10 }
+                        ]
+                    },
+                    {
+                        id: 2,
+                        name: 'Brownies de Chocolate',
+                        category: 'Postres',
+                        servings: 12,
+                        notes: 'Ideal para eventos y celebraciones',
+                        ingredients: [
+                            { ingredientId: 1, quantity: 150 },
+                            { ingredientId: 2, quantity: 250 },
+                            { ingredientId: 3, quantity: 200 },
+                            { ingredientId: 4, quantity: 4 },
+                            { ingredientId: 8, quantity: 100 }
+                        ]
+                    }
+                ];
+            }
+
+            if (notes.length === 0) {
+                notes = [
+                    { id: 1, text: 'Pedido especial: Torta sin gluten para el sábado 15', date: new Date().toLocaleDateString() },
+                    { id: 2, text: 'Recordar comprar más harina la próxima semana', date: new Date().toLocaleDateString() },
+                    { id: 3, text: 'Cliente María: prefiere menos dulce en sus pedidos', date: new Date().toLocaleDateString() }
+                ];
+            }
+
+            saveData();
+        }
+
+        // Data persistence
+        function saveData() {
+            localStorage.setItem('bakery_ingredients', JSON.stringify(ingredients));
+            localStorage.setItem('bakery_recipes', JSON.stringify(recipes));
+            localStorage.setItem('bakery_notes', JSON.stringify(notes));
+            localStorage.setItem('bakery_settings', JSON.stringify(settings));
+        }
+
+        function loadData() {
+            const savedIngredients = localStorage.getItem('bakery_ingredients');
+            const savedRecipes = localStorage.getItem('bakery_recipes');
+            const savedNotes = localStorage.getItem('bakery_notes');
+            const savedSettings = localStorage.getItem('bakery_settings');
+
+            if (savedIngredients) ingredients = JSON.parse(savedIngredients);
+            if (savedRecipes) recipes = JSON.parse(savedRecipes);
+            if (savedNotes) notes = JSON.parse(savedNotes);
+            if (savedSettings) {
+                settings = JSON.parse(savedSettings);
+                document.getElementById('bakeryName').textContent = settings.bakeryName;
+            }
+        }
+
+        // Tab navigation
+        function showTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.add('hidden');
+            });
+
+            // Remove active class from all buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('tab-active');
+                btn.classList.add('hover:bg-gray-100');
+            });
+
+            // Show selected tab
+            document.getElementById(tabName).classList.remove('hidden');
+
+            // Add active class to clicked button
+            event.target.classList.add('tab-active');
+            event.target.classList.remove('hover:bg-gray-100');
+
+            // Update content based on tab
+            if (tabName === 'dashboard') {
+                updateDashboard();
+            } else if (tabName === 'reports') {
+                updateReports();
+            }
+        }
+
+        // Dashboard functions
+        function updateDashboard() {
+            const totalIngredients = ingredients.length;
+            const totalRecipes = recipes.length;
+            const lowStock = ingredients.filter(ing => ing.quantity <= ing.minStock).length;
+            const inventoryValue = ingredients.reduce((sum, ing) => sum + (ing.quantity * ing.price), 0);
+
+            document.getElementById('totalIngredients').textContent = totalIngredients;
+            document.getElementById('totalRecipes').textContent = totalRecipes;
+            document.getElementById('lowStock').textContent = lowStock;
+            document.getElementById('inventoryValue').textContent = `${settings.currency}${inventoryValue.toFixed(2)}`;
+
+            updateCharts();
+        }
+
+        function updateCharts() {
+            // Ingredients usage chart
+            const ctx1 = document.getElementById('ingredientsChart').getContext('2d');
+            const ingredientData = ingredients.slice(0, 5).map(ing => ({
+                label: ing.name,
+                value: ing.quantity
+            }));
+
+            new Chart(ctx1, {
+                type: 'bar',
+                data: {
+                    labels: ingredientData.map(d => d.label),
+                    datasets: [{
+                        label: 'Cantidad Disponible',
+                        data: ingredientData.map(d => d.value),
+                        backgroundColor: 'rgba(102, 126, 234, 0.8)',
+                        borderColor: 'rgba(102, 126, 234, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+
+            // Categories chart
+            const ctx2 = document.getElementById('categoriesChart').getContext('2d');
+            const categoryCount = {};
+            recipes.forEach(recipe => {
+                categoryCount[recipe.category] = (categoryCount[recipe.category] || 0) + 1;
+            });
+
+            new Chart(ctx2, {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(categoryCount),
+                    datasets: [{
+                        data: Object.values(categoryCount),
+                        backgroundColor: [
+                            '#FF6384',
+                            '#36A2EB',
+                            '#FFCE56',
+                            '#4BC0C0',
+                            '#9966FF'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true
+                }
+            });
+        }
+
+        // Inventory functions
+        function updateInventoryTable() {
+            const tbody = document.getElementById('inventoryTable');
+            tbody.innerHTML = '';
+
+            ingredients.forEach(ingredient => {
+                const row = document.createElement('tr');
+                const isLowStock = ingredient.quantity <= ingredient.minStock;
+                
+                row.innerHTML = `
+                    <td class="px-3 py-2 whitespace-nowrap">
+                        <div class="font-medium text-gray-900 text-sm">${ingredient.name}</div>
+                    </td>
+                    <td class="px-3 py-2 whitespace-nowrap">
+                        <span class="px-2 py-1 text-xs font-medium bg-gray-100 text-gray-800 rounded-full">${ingredient.category}</span>
+                    </td>
+                    <td class="px-3 py-2 whitespace-nowrap text-gray-900 text-sm">${ingredient.quantity} ${ingredient.unit}</td>
+                    <td class="px-3 py-2 whitespace-nowrap text-gray-900 text-sm">${settings.currency}${ingredient.price.toFixed(2)}</td>
+                    <td class="px-3 py-2 whitespace-nowrap">
+                        <span class="px-2 py-1 text-xs font-medium rounded-full ${isLowStock ? 'bg-red-100 text-red-800' : 'bg-green-100 text-green-800'}">
+                            ${isLowStock ? 'Stock Bajo' : 'OK'}
+                        </span>
+                    </td>
+                    <td class="px-3 py-2 whitespace-nowrap text-sm font-medium">
+                        <div class="flex items-center space-x-2">
+                            <button onclick="openQuantityModal(${ingredient.id}, 'add')" class="text-purple-600 hover:text-purple-800 w-7 h-7 flex items-center justify-center rounded border border-purple-300 hover:bg-purple-50" title="Añadir cantidad personalizada">
+                                <i class="fas fa-plus-circle text-sm"></i>
+                            </button>
+                            <button onclick="openQuantityModal(${ingredient.id}, 'subtract')" class="text-orange-600 hover:text-orange-800 w-7 h-7 flex items-center justify-center rounded border border-orange-300 hover:bg-orange-50" title="Restar cantidad personalizada">
+                                <i class="fas fa-minus-circle text-sm"></i>
+                            </button>
+                            <button onclick="editIngredient(${ingredient.id})" class="text-blue-600 hover:text-blue-900" title="Editar">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button onclick="deleteIngredient(${ingredient.id})" class="text-red-600 hover:text-red-900" title="Eliminar">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function filterInventory() {
+            const searchTerm = document.getElementById('searchInventory').value.toLowerCase();
+            const rows = document.querySelectorAll('#inventoryTable tr');
+            
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(searchTerm) ? '' : 'none';
+            });
+        }
+
+        function openIngredientModal(ingredient = null) {
+            currentEditingIngredient = ingredient;
+            const modal = document.getElementById('ingredientModal');
+            const title = document.getElementById('ingredientModalTitle');
+            
+            if (ingredient) {
+                title.textContent = 'Editar Ingrediente';
+                document.getElementById('ingredientName').value = ingredient.name;
+                document.getElementById('ingredientCategory').value = ingredient.category;
+                document.getElementById('ingredientQuantity').value = ingredient.quantity;
+                document.getElementById('ingredientUnit').value = ingredient.unit;
+                document.getElementById('ingredientPrice').value = ingredient.price;
+                document.getElementById('ingredientMinStock').value = ingredient.minStock;
+            } else {
+                title.textContent = 'Agregar Ingrediente';
+                document.getElementById('ingredientForm').reset();
+            }
+            
+            modal.classList.remove('hidden');
+        }
+
+        function closeIngredientModal() {
+            document.getElementById('ingredientModal').classList.add('hidden');
+            currentEditingIngredient = null;
+        }
+
+        function saveIngredient(event) {
+            event.preventDefault();
+            
+            const ingredientData = {
+                name: document.getElementById('ingredientName').value,
+                category: document.getElementById('ingredientCategory').value,
+                quantity: parseFloat(document.getElementById('ingredientQuantity').value),
+                unit: document.getElementById('ingredientUnit').value,
+                price: parseFloat(document.getElementById('ingredientPrice').value),
+                minStock: parseFloat(document.getElementById('ingredientMinStock').value) || 0
+            };
+
+            if (currentEditingIngredient) {
+                const index = ingredients.findIndex(ing => ing.id === currentEditingIngredient.id);
+                ingredients[index] = { ...currentEditingIngredient, ...ingredientData };
+            } else {
+                const newId = Math.max(...ingredients.map(ing => ing.id), 0) + 1;
+                ingredients.push({ id: newId, ...ingredientData });
+            }
+
+            saveData();
+            updateInventoryTable();
+            updateDashboard();
+            updateCostRecipeSelect();
+            closeIngredientModal();
+        }
+
+        function editIngredient(id) {
+            const ingredient = ingredients.find(ing => ing.id === id);
+            openIngredientModal(ingredient);
+        }
+
+        function deleteIngredient(id) {
+            if (confirm('¿Estás seguro de que quieres eliminar este ingrediente?')) {
+                ingredients = ingredients.filter(ing => ing.id !== id);
+                saveData();
+                updateInventoryTable();
+                updateDashboard();
+                updateCostRecipeSelect();
+            }
+        }
+
+        function adjustQuantity(id, change) {
+            const ingredient = ingredients.find(ing => ing.id === id);
+            if (ingredient) {
+                const newQuantity = ingredient.quantity + change;
+                if (newQuantity >= 0) {
+                    ingredient.quantity = newQuantity;
+                    saveData();
+                    updateInventoryTable();
+                    updateDashboard();
+                } else {
+                    alert('La cantidad no puede ser menor a 0');
+                }
+            }
+        }
+
+        function openQuantityModal(id, action = 'add') {
+            const ingredient = ingredients.find(ing => ing.id === id);
+            if (ingredient) {
+                currentQuantityIngredient = ingredient;
+                currentQuantityAction = action;
+                
+                document.getElementById('quantityIngredientName').textContent = ingredient.name;
+                document.getElementById('quantityCurrentAmount').textContent = `${ingredient.quantity} ${ingredient.unit}`;
+                document.getElementById('customQuantityInput').value = '';
+                
+                // Actualizar interfaz según la acción
+                const title = document.getElementById('quantityModalTitle');
+                const label = document.getElementById('quantityLabel');
+                const info = document.getElementById('quantityInfo');
+                const infoText = document.getElementById('quantityInfoText');
+                const submitBtn = document.getElementById('quantitySubmitBtn');
+                const submitIcon = document.getElementById('quantitySubmitIcon');
+                const submitText = document.getElementById('quantitySubmitText');
+                
+                if (action === 'subtract') {
+                    title.textContent = 'Restar Cantidad';
+                    label.textContent = 'Cantidad a restar';
+                    info.className = 'p-3 rounded-lg bg-orange-50';
+                    infoText.className = 'text-sm text-orange-700';
+                    infoText.innerHTML = '<i class="fas fa-info-circle mr-1"></i>Esta cantidad se restará del stock actual';
+                    submitBtn.className = 'flex-1 px-6 py-3 bg-orange-600 hover:bg-orange-700 text-white rounded-lg transition-all';
+                    submitIcon.className = 'fas fa-minus mr-2';
+                    submitText.textContent = 'Restar';
+                } else {
+                    title.textContent = 'Añadir Cantidad';
+                    label.textContent = 'Cantidad a añadir';
+                    info.className = 'p-3 rounded-lg bg-purple-50';
+                    infoText.className = 'text-sm text-purple-700';
+                    infoText.innerHTML = '<i class="fas fa-info-circle mr-1"></i>Esta cantidad se sumará al stock actual';
+                    submitBtn.className = 'flex-1 px-6 py-3 bg-purple-600 hover:bg-purple-700 text-white rounded-lg transition-all';
+                    submitIcon.className = 'fas fa-plus mr-2';
+                    submitText.textContent = 'Añadir';
+                }
+                
+                document.getElementById('quantityModal').classList.remove('hidden');
+                
+                // Focus en el input para mejor UX
+                setTimeout(() => {
+                    document.getElementById('customQuantityInput').focus();
+                }, 100);
+            }
+        }
+
+        function closeQuantityModal() {
+            document.getElementById('quantityModal').classList.add('hidden');
+            currentQuantityIngredient = null;
+        }
+
+        function addCustomQuantity(event) {
+            event.preventDefault();
+            
+            if (!currentQuantityIngredient) return;
+            
+            const quantityValue = parseFloat(document.getElementById('customQuantityInput').value);
+            
+            if (quantityValue > 0) {
+                let newQuantity;
+                let actionText;
+                let actionVerb;
+                
+                if (currentQuantityAction === 'subtract') {
+                    newQuantity = currentQuantityIngredient.quantity - quantityValue;
+                    actionText = 'restado';
+                    actionVerb = 'Se han restado';
+                    
+                    if (newQuantity < 0) {
+                        alert(`No puedes restar ${quantityValue} ${currentQuantityIngredient.unit} porque solo tienes ${currentQuantityIngredient.quantity} ${currentQuantityIngredient.unit} disponibles.`);
+                        return;
+                    }
+                } else {
+                    newQuantity = currentQuantityIngredient.quantity + quantityValue;
+                    actionText = 'añadido';
+                    actionVerb = 'Se han añadido';
+                }
+                
+                currentQuantityIngredient.quantity = newQuantity;
+                saveData();
+                updateInventoryTable();
+                updateDashboard();
+                closeQuantityModal();
+                
+                // Mostrar mensaje de confirmación
+                alert(`¡Perfecto! ${actionVerb} ${quantityValue} ${currentQuantityIngredient.unit} de ${currentQuantityIngredient.name}.\nNueva cantidad: ${currentQuantityIngredient.quantity} ${currentQuantityIngredient.unit}`);
+            } else {
+                alert('Por favor ingresa una cantidad válida mayor a 0');
+            }
+        }
+
+        // Recipe functions
+        function updateRecipesGrid() {
+            updateRecipesTable();
+        }
+
+        function updateRecipesTable() {
+            const tbody = document.getElementById('recipesTable');
+            tbody.innerHTML = '';
+
+            recipes.forEach(recipe => {
+                const totalCost = calculateRecipeTotalCost(recipe);
+                const row = document.createElement('tr');
+                
+                row.innerHTML = `
+                    <td class="px-3 py-2 whitespace-nowrap">
+                        <div class="font-medium text-gray-900 text-sm">${recipe.name}</div>
+                    </td>
+                    <td class="px-3 py-2 whitespace-nowrap">
+                        <span class="px-2 py-1 text-xs font-medium bg-blue-100 text-blue-800 rounded-full">${recipe.category}</span>
+                    </td>
+                    <td class="px-3 py-2 whitespace-nowrap text-gray-900 text-sm">${recipe.servings}</td>
+                    <td class="px-3 py-2 whitespace-nowrap text-gray-900 text-sm font-semibold text-green-600">${settings.currency}${totalCost.toFixed(2)}</td>
+                    <td class="px-3 py-2 whitespace-nowrap text-sm font-medium">
+                        <button onclick="editRecipe(${recipe.id})" class="text-blue-600 hover:text-blue-900 mr-2">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button onclick="deleteRecipe(${recipe.id})" class="text-red-600 hover:text-red-900">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function filterRecipes() {
+            const searchTerm = document.getElementById('searchRecipes').value.toLowerCase();
+            const categoryFilter = document.getElementById('filterCategory').value;
+            const rows = document.querySelectorAll('#recipesTable tr');
+            
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                const matchesSearch = text.includes(searchTerm);
+                const matchesCategory = !categoryFilter || text.includes(categoryFilter.toLowerCase());
+                
+                row.style.display = (matchesSearch && matchesCategory) ? '' : 'none';
+            });
+        }
+
+        function calculateRecipeTotalCost(recipe) {
+            return recipe.ingredients.reduce((total, recipeIngredient) => {
+                const ingredient = ingredients.find(ing => ing.id === recipeIngredient.ingredientId);
+                if (ingredient) {
+                    return total + (recipeIngredient.quantity * ingredient.price);
+                }
+                return total;
+            }, 0);
+        }
+
+        function openRecipeModal(recipe = null) {
+            currentEditingRecipe = recipe;
+            const modal = document.getElementById('recipeModal');
+            const title = document.getElementById('recipeModalTitle');
+            
+            if (recipe) {
+                title.textContent = 'Editar Receta';
+                document.getElementById('recipeName').value = recipe.name;
+                document.getElementById('recipeCategory').value = recipe.category;
+                document.getElementById('recipeServings').value = recipe.servings;
+                document.getElementById('recipeNotes').value = recipe.notes || '';
+                
+                // Load recipe ingredients
+                const container = document.getElementById('recipeIngredients');
+                container.innerHTML = '';
+                recipe.ingredients.forEach(recipeIngredient => {
+                    addRecipeIngredientRow(recipeIngredient);
+                });
+            } else {
+                title.textContent = 'Nueva Receta';
+                document.getElementById('recipeForm').reset();
+                document.getElementById('recipeIngredients').innerHTML = '';
+                addRecipeIngredientRow();
+            }
+            
+            updateRecipeCost();
+            modal.classList.remove('hidden');
+        }
+
+        function closeRecipeModal() {
+            document.getElementById('recipeModal').classList.add('hidden');
+            currentEditingRecipe = null;
+        }
+
+        function addRecipeIngredient() {
+            addRecipeIngredientRow();
+            updateRecipeCost();
+        }
+
+        function addRecipeIngredientRow(recipeIngredient = null) {
+            const container = document.getElementById('recipeIngredients');
+            const row = document.createElement('div');
+            row.className = 'flex space-x-3 items-center';
+            
+            const ingredientOptions = ingredients.map(ing => 
+                `<option value="${ing.id}" ${recipeIngredient && recipeIngredient.ingredientId === ing.id ? 'selected' : ''}>
+                    ${ing.name} (${settings.currency}${ing.price.toFixed(2)}/${ing.unit})
+                </option>`
+            ).join('');
+            
+            row.innerHTML = `
+                <select class="flex-1 px-3 py-2 border border-gray-300 rounded-lg recipe-ingredient-select" onchange="updateRecipeCost()">
+                    <option value="">Seleccionar ingrediente</option>
+                    ${ingredientOptions}
+                </select>
+                <input type="number" step="0.01" min="0" placeholder="Cantidad" 
+                       value="${recipeIngredient ? recipeIngredient.quantity : ''}"
+                       class="w-24 px-3 py-2 border border-gray-300 rounded-lg recipe-ingredient-quantity" 
+                       onchange="updateRecipeCost()">
+                <button type="button" onclick="removeRecipeIngredient(this)" 
+                        class="text-red-600 hover:text-red-800 px-2">
+                    <i class="fas fa-trash"></i>
+                </button>
+            `;
+            
+            container.appendChild(row);
+        }
+
+        function removeRecipeIngredient(button) {
+            button.parentElement.remove();
+            updateRecipeCost();
+        }
+
+        function updateRecipeCost() {
+            const rows = document.querySelectorAll('#recipeIngredients > div');
+            let totalCost = 0;
+            
+            rows.forEach(row => {
+                const select = row.querySelector('.recipe-ingredient-select');
+                const quantityInput = row.querySelector('.recipe-ingredient-quantity');
+                
+                if (select.value && quantityInput.value) {
+                    const ingredient = ingredients.find(ing => ing.id == select.value);
+                    if (ingredient) {
+                        totalCost += parseFloat(quantityInput.value) * ingredient.price;
+                    }
+                }
+            });
+            
+            document.getElementById('recipeTotalCost').textContent = `${settings.currency}${totalCost.toFixed(2)}`;
+        }
+
+        function saveRecipe(event) {
+            event.preventDefault();
+            
+            const recipeIngredients = [];
+            const rows = document.querySelectorAll('#recipeIngredients > div');
+            
+            rows.forEach(row => {
+                const select = row.querySelector('.recipe-ingredient-select');
+                const quantityInput = row.querySelector('.recipe-ingredient-quantity');
+                
+                if (select.value && quantityInput.value) {
+                    recipeIngredients.push({
+                        ingredientId: parseInt(select.value),
+                        quantity: parseFloat(quantityInput.value)
+                    });
+                }
+            });
+            
+            const recipeData = {
+                name: document.getElementById('recipeName').value,
+                category: document.getElementById('recipeCategory').value,
+                servings: parseInt(document.getElementById('recipeServings').value),
+                notes: document.getElementById('recipeNotes').value,
+                ingredients: recipeIngredients
+            };
+
+            if (currentEditingRecipe) {
+                const index = recipes.findIndex(recipe => recipe.id === currentEditingRecipe.id);
+                recipes[index] = { ...currentEditingRecipe, ...recipeData };
+            } else {
+                const newId = Math.max(...recipes.map(recipe => recipe.id), 0) + 1;
+                recipes.push({ id: newId, ...recipeData });
+            }
+
+            saveData();
+            updateRecipesGrid();
+            updateDashboard();
+            updateCostRecipeSelect();
+            closeRecipeModal();
+        }
+
+        function editRecipe(id) {
+            const recipe = recipes.find(recipe => recipe.id === id);
+            openRecipeModal(recipe);
+        }
+
+        function deleteRecipe(id) {
+            if (confirm('¿Estás seguro de que quieres eliminar esta receta?')) {
+                recipes = recipes.filter(recipe => recipe.id !== id);
+                saveData();
+                updateRecipesGrid();
+                updateDashboard();
+                updateCostRecipeSelect();
+            }
+        }
+
+
+
+        // Cost calculation functions
+        function updateCostRecipeSelect() {
+            const select = document.getElementById('costRecipeSelect');
+            select.innerHTML = '<option value="">Selecciona una receta...</option>';
+            
+            recipes.forEach(recipe => {
+                const option = document.createElement('option');
+                option.value = recipe.id;
+                option.textContent = recipe.name;
+                select.appendChild(option);
+            });
+        }
+
+        function calculateRecipeCost() {
+            const recipeId = document.getElementById('costRecipeSelect').value;
+            const portions = parseFloat(document.getElementById('portionsInput').value) || 1;
+            const profitMargin = parseFloat(document.getElementById('profitMargin').value) || 0;
+            
+            if (!recipeId) {
+                document.getElementById('totalCostDisplay').textContent = `${settings.currency}0.00`;
+                document.getElementById('salePriceDisplay').textContent = `${settings.currency}0.00`;
+                document.getElementById('profitDisplay').textContent = `${settings.currency}0.00`;
+                document.getElementById('ingredientBreakdown').innerHTML = '';
+                return;
+            }
+            
+            const recipe = recipes.find(r => r.id == recipeId);
+            if (!recipe) return;
+            
+            let totalCost = 0;
+            const breakdown = [];
+            
+            recipe.ingredients.forEach(recipeIngredient => {
+                const ingredient = ingredients.find(ing => ing.id === recipeIngredient.ingredientId);
+                if (ingredient) {
+                    const adjustedQuantity = (recipeIngredient.quantity / recipe.servings) * portions;
+                    const cost = adjustedQuantity * ingredient.price;
+                    totalCost += cost;
+                    
+                    breakdown.push({
+                        name: ingredient.name,
+                        quantity: adjustedQuantity,
+                        unit: ingredient.unit,
+                        unitPrice: ingredient.price,
+                        totalCost: cost
+                    });
+                }
+            });
+            
+            const salePrice = totalCost + (totalCost * profitMargin / 100);
+            const profit = salePrice - totalCost;
+            
+            document.getElementById('totalCostDisplay').textContent = `${settings.currency}${totalCost.toFixed(2)}`;
+            document.getElementById('salePriceDisplay').textContent = `${settings.currency}${salePrice.toFixed(2)}`;
+            document.getElementById('profitDisplay').textContent = `${settings.currency}${profit.toFixed(2)}`;
+            
+            // Update breakdown
+            const breakdownContainer = document.getElementById('ingredientBreakdown');
+            breakdownContainer.innerHTML = breakdown.map(item => `
+                <div class="flex justify-between items-center p-2 bg-gray-50 rounded">
+                    <span class="text-sm">${item.name}</span>
+                    <span class="text-sm font-medium">${item.quantity.toFixed(2)} ${item.unit} × ${settings.currency}${item.unitPrice.toFixed(2)} = ${settings.currency}${item.totalCost.toFixed(2)}</span>
+                </div>
+            `).join('');
+        }
+
+        // Reports functions
+        function updateReports() {
+            const totalIngredients = ingredients.length;
+            const inventoryValue = ingredients.reduce((sum, ing) => sum + (ing.quantity * ing.price), 0);
+            const lowStock = ingredients.filter(ing => ing.quantity <= ing.minStock).length;
+            const totalRecipes = recipes.length;
+            
+            document.getElementById('reportTotalIngredients').textContent = totalIngredients;
+            document.getElementById('reportInventoryValue').textContent = `${settings.currency}${inventoryValue.toFixed(2)}`;
+            document.getElementById('reportLowStock').textContent = lowStock;
+            document.getElementById('reportTotalRecipes').textContent = totalRecipes;
+            
+            // Find most and least expensive recipes
+            if (recipes.length > 0) {
+                const recipeCosts = recipes.map(recipe => ({
+                    name: recipe.name,
+                    cost: calculateRecipeTotalCost(recipe)
+                }));
+                
+                const mostExpensive = recipeCosts.reduce((max, recipe) => recipe.cost > max.cost ? recipe : max);
+                const leastExpensive = recipeCosts.reduce((min, recipe) => recipe.cost < min.cost ? recipe : min);
+                
+                document.getElementById('reportMostExpensive').textContent = `${mostExpensive.name} (${settings.currency}${mostExpensive.cost.toFixed(2)})`;
+                document.getElementById('reportLeastExpensive').textContent = `${leastExpensive.name} (${settings.currency}${leastExpensive.cost.toFixed(2)})`;
+            }
+            
+            // Top ingredients
+            const ingredientUsage = {};
+            recipes.forEach(recipe => {
+                recipe.ingredients.forEach(ri => {
+                    const ingredient = ingredients.find(ing => ing.id === ri.ingredientId);
+                    if (ingredient) {
+                        ingredientUsage[ingredient.name] = (ingredientUsage[ingredient.name] || 0) + 1;
+                    }
+                });
+            });
+            
+            const topIngredients = Object.entries(ingredientUsage)
+                .sort(([,a], [,b]) => b - a)
+                .slice(0, 5);
+            
+            document.getElementById('topIngredients').innerHTML = topIngredients.map(([name, count]) => `
+                <div class="flex justify-between items-center p-2 bg-gray-50 rounded">
+                    <span>${name}</span>
+                    <span class="font-semibold">${count} recetas</span>
+                </div>
+            `).join('');
+            
+            // Categories chart for reports
+            const ctx = document.getElementById('reportCategoriesChart').getContext('2d');
+            const categoryCount = {};
+            recipes.forEach(recipe => {
+                categoryCount[recipe.category] = (categoryCount[recipe.category] || 0) + 1;
+            });
+            
+            new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: Object.keys(categoryCount),
+                    datasets: [{
+                        data: Object.values(categoryCount),
+                        backgroundColor: [
+                            '#FF6384',
+                            '#36A2EB',
+                            '#FFCE56',
+                            '#4BC0C0',
+                            '#9966FF',
+                            '#FF9F40'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true
+                }
+            });
+        }
+
+        function exportReport() {
+            const inventoryValue = ingredients.reduce((sum, ing) => sum + (ing.quantity * ing.price), 0);
+            const lowStockItems = ingredients.filter(ing => ing.quantity <= ing.minStock);
+            
+            // Crear CSV con datos del reporte
+            let csvContent = "REPORTE DE REPOSTERÍA\n";
+            csvContent += `Fecha: ${new Date().toLocaleDateString()}\n`;
+            csvContent += `Repostería: ${settings.bakeryName}\n\n`;
+            
+            csvContent += "RESUMEN GENERAL\n";
+            csvContent += `Total Ingredientes,${ingredients.length}\n`;
+            csvContent += `Valor Total Inventario,${settings.currency}${inventoryValue.toFixed(2)}\n`;
+            csvContent += `Ingredientes con Stock Bajo,${lowStockItems.length}\n`;
+            csvContent += `Total Recetas,${recipes.length}\n\n`;
+            
+            csvContent += "INVENTARIO DE INGREDIENTES\n";
+            csvContent += "Nombre,Categoría,Cantidad,Unidad,Precio Unitario,Valor Total,Estado\n";
+            ingredients.forEach(ing => {
+                const totalValue = ing.quantity * ing.price;
+                const status = ing.quantity <= ing.minStock ? 'Stock Bajo' : 'OK';
+                csvContent += `${ing.name},${ing.category},${ing.quantity},${ing.unit},${settings.currency}${ing.price.toFixed(2)},${settings.currency}${totalValue.toFixed(2)},${status}\n`;
+            });
+            
+            csvContent += "\nRECETAS Y COSTOS\n";
+            csvContent += "Nombre,Categoría,Porciones,Costo Total,Costo por Porción\n";
+            recipes.forEach(recipe => {
+                const totalCost = calculateRecipeTotalCost(recipe);
+                const costPerServing = totalCost / recipe.servings;
+                csvContent += `${recipe.name},${recipe.category},${recipe.servings},${settings.currency}${totalCost.toFixed(2)},${settings.currency}${costPerServing.toFixed(2)}\n`;
+            });
+            
+            if (lowStockItems.length > 0) {
+                csvContent += "\nALERTAS DE STOCK BAJO\n";
+                csvContent += "Ingrediente,Cantidad Actual,Stock Mínimo\n";
+                lowStockItems.forEach(ing => {
+                    csvContent += `${ing.name},${ing.quantity} ${ing.unit},${ing.minStock} ${ing.unit}\n`;
+                });
+            }
+            
+            // Descargar archivo CSV
+            const dataBlob = new Blob([csvContent], {type: 'text/csv;charset=utf-8;'});
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `reporte_reposteria_${new Date().toISOString().split('T')[0]}.csv`;
+            link.click();
+            URL.revokeObjectURL(url);
+            
+            alert('¡Reporte exportado exitosamente! El archivo CSV se ha descargado con toda la información de inventario, recetas y costos.');
+        }
+
+        // Notes functions
+        function updateNotesContainer() {
+            const container = document.getElementById('notesContainer');
+            container.innerHTML = '';
+            
+            notes.forEach(note => {
+                const noteCard = document.createElement('div');
+                noteCard.className = 'bg-yellow-50 border-l-4 border-yellow-400 p-4 rounded-lg shadow';
+                noteCard.innerHTML = `
+                    <div class="flex justify-between items-start mb-2">
+                        <span class="text-xs text-gray-500">${note.date}</span>
+                        <button onclick="deleteNote(${note.id})" class="text-red-500 hover:text-red-700">
+                            <i class="fas fa-trash text-sm"></i>
+                        </button>
+                    </div>
+                    <p class="text-gray-800">${note.text}</p>
+                `;
+                container.appendChild(noteCard);
+            });
+        }
+
+        function addNote() {
+            const text = document.getElementById('newNoteText').value.trim();
+            if (!text) return;
+            
+            const newNote = {
+                id: Math.max(...notes.map(n => n.id), 0) + 1,
+                text: text,
+                date: new Date().toLocaleDateString()
+            };
+            
+            notes.unshift(newNote);
+            document.getElementById('newNoteText').value = '';
+            saveData();
+            updateNotesContainer();
+        }
+
+        function deleteNote(id) {
+            if (confirm('¿Eliminar esta nota?')) {
+                notes = notes.filter(note => note.id !== id);
+                saveData();
+                updateNotesContainer();
+            }
+        }
+
+        // Settings functions
+        function openSettings() {
+            document.getElementById('settingsBakeryName').value = settings.bakeryName;
+            document.getElementById('settingsPrimaryColor').value = settings.primaryColor;
+            document.getElementById('settingsCurrency').value = settings.currency;
+            document.getElementById('settingsModal').classList.remove('hidden');
+        }
+
+        function closeSettings() {
+            document.getElementById('settingsModal').classList.add('hidden');
+        }
+
+        function saveSettings() {
+            settings.bakeryName = document.getElementById('settingsBakeryName').value || 'Dulce Gestión';
+            settings.primaryColor = document.getElementById('settingsPrimaryColor').value;
+            settings.currency = document.getElementById('settingsCurrency').value;
+            
+            document.getElementById('bakeryName').textContent = settings.bakeryName;
+            
+            saveData();
+            closeSettings();
+            
+            // Update displays
+            updateInventoryTable();
+            updateRecipesGrid();
+            updateDashboard();
+        }
+
+        // Allow Enter key to add notes
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Enter' && event.target.id === 'newNoteText') {
+                addNote();
+            }
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97afc29a35df7835',t:'MTc1NzE4MDUxNy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
